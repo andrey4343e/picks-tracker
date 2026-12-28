@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Трекер пиков">
+  <title>Трекер смен и пиков</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1b2742;
+      --border: #263554;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --danger: #f87171;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 14px 14px 40px;
+    }
+
+    .app {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .subtitle {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--accent-dark);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-danger {
+      border-color: rgba(248, 113, 113, 0.45);
+      color: var(--danger);
+      background: rgba(248, 113, 113, 0.08);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px;
+    }
+
+    .card-full {
+      margin-bottom: 12px;
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-size: 1.28rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-sub {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .accent { color: var(--accent); }
+    .ok { color: var(--ok); }
+    .warn { color: var(--warn); }
+    .danger { color: var(--danger); }
+
+    .progress-wrap {
+      margin-top: 8px;
+      background: var(--bg);
+      border-radius: 999px;
+      height: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.2s ease;
+    }
+
+    .section-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .form-row-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.94rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .shift-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .shift-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .shift-meta {
+      min-width: 0;
+    }
+
+    .shift-top {
+      font-size: 0.92rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 600;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+    }
+
+    .badge-extra {
+      background: rgba(251, 191, 36, 0.15);
+      color: var(--warn);
+    }
+
+    .shift-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .shift-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .shift-sum {
+      font-weight: 700;
+      font-size: 0.92rem;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.86rem;
+      padding: 18px 8px;
+    }
+
+    details summary {
+      cursor: pointer;
+      font-size: 0.92rem;
+      font-weight: 700;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    details[open] summary {
+      margin-bottom: 10px;
+    }
+
+    .note {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 460px) {
+      .form-row-3 {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h1>Трекер смен и пиков</h1>
+        <div class="subtitle" id="planSubtitle">13 основных + 4 подработки · 1 200 ₽ выход · 3,50 ₽/пик</div>
+      </div>
+      <button type="button" class="btn" id="toggleSettingsBtn">Параметры</button>
+    </header>
+
+    <div class="card card-full hidden" id="settingsCard">
+      <div class="section-title">Настройки расчёта</div>
+      <div class="form-row-3">
+        <div>
+          <label for="cfgTarget">Цель на руки (₽)</label>
+          <input type="number" id="cfgTarget" min="0" step="100">
+        </div>
+        <div>
+          <label for="cfgAdvance">Вычет аванса (₽)</label>
+          <input type="number" id="cfgAdvance" min="0" step="100">
+        </div>
+        <div>
+          <label for="cfgBaseNorm">Базовая норма/смену</label>
+          <input type="number" id="cfgBaseNorm" min="1" step="1">
+        </div>
+      </div>
+      <div class="form-row-3">
+        <div>
+          <label for="cfgMainShifts">Основных смен</label>
+          <input type="number" id="cfgMainShifts" min="0" step="1">
+        </div>
+        <div>
+          <label for="cfgExtraShifts">Подработок в плане</label>
+          <input type="number" id="cfgExtraShifts" min="0" step="1">
+        </div>
+        <div>
+          <label for="cfgShiftRate">Оплата выхода (₽)</label>
+          <input type="number" id="cfgShiftRate" min="0" step="50">
+        </div>
+      </div>
+      <div class="form-row">
+        <div>
+          <label for="cfgPickRate">Ставка за 1 пик (₽)</label>
+          <input type="number" id="cfgPickRate" min="0.1" step="0.1">
+        </div>
+        <div>
+          <label for="cfgMonthLabel">Период</label>
+          <input type="text" id="cfgMonthLabel" placeholder="Например: Январь 2027">
+        </div>
+      </div>
+      <div class="actions-row">
+        <button type="button" class="btn btn-primary" id="saveSettingsBtn">Сохранить параметры</button>
+        <button type="button" class="btn" id="resetSettingsBtn">Вернуть базовые</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="kpi-label">Норма на следующую смену</div>
+        <div class="kpi-value accent" id="nextNormValue">1 816</div>
+        <div class="kpi-sub" id="nextNormSub">Базовая норма: 1 816 пиков</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Чистыми сейчас (после аванса)</div>
+        <div class="kpi-value" id="netNowValue">-8 400 ₽</div>
+        <div class="kpi-sub" id="grossNowSub">Начислено: 0 ₽</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Отработано смен</div>
+        <div class="kpi-value" id="shiftsDoneValue">0 / 17</div>
+        <div class="kpi-sub" id="shiftsBreakdownSub">Осн: 0/13 · Подр: 0/4</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Пики (факт / план)</div>
+        <div class="kpi-value" id="picksDoneValue">0</div>
+        <div class="kpi-sub" id="picksRemainSub">Осталось: 30 858 пиков</div>
+      </div>
+    </div>
+
+    <div class="card card-full">
+      <div class="section-title">
+        <span>Прогресс к цели</span>
+        <span id="goalPercentText" class="accent">0%</span>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-bar" id="goalProgressBar"></div>
+      </div>
+      <div class="note" id="goalSummaryNote">До цели 120 000 ₽ после вычета аванса 8 400 ₽ нужно заработать 128 400 ₽.</div>
+    </div>
+
+    <div class="card card-full">
+      <div class="section-title" id="formHeading">Записать смену</div>
+      <form id="shiftForm">
+        <input type="hidden" id="editShiftId" value="">
+        <div class="form-row">
+          <div>
+            <label for="shiftDate">Дата</label>
+            <input type="date" id="shiftDate" required>
+          </div>
+          <div>
+            <label for="shiftType">Тип смены</label>
+            <select id="shiftType">
+              <option value="main">Основная</option>
+              <option value="extra">Подработка</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div>
+            <label for="shiftPicks">Сделано пиков</label>
+            <input type="number" id="shiftPicks" min="0" step="1" placeholder="Например: 1750" required>
+          </div>
+          <div>
+            <label for="shiftNote">Заметка (необязательно)</label>
+            <input type="text" id="shiftNote" placeholder="Комментарий">
+          </div>
+        </div>
+        <div class="actions-row">
+          <button type="submit" class="btn btn-primary" id="submitShiftBtn">Добавить смену</button>
+          <button type="button" class="btn hidden" id="cancelEditBtn">Отмена</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card card-full">
+      <div class="section-title">
+        <span>История смен</span>
+        <span class="subtitle" id="historyCount">0 записей</span>
+      </div>
+      <div class="shift-list" id="shiftList"></div>
+    </div>
+
+    <div class="card card-full">
+      <details>
+        <summary>Резервная копия и сброс данных</summary>
+        <div class="actions-row">
+          <button type="button" class="btn" id="exportJsonBtn">Сохранить копию (JSON)</button>
+          <button type="button" class="btn" id="importJsonBtn">Загрузить копию</button>
+          <button type="button" class="btn btn-danger" id="clearShiftsBtn">Очистить смены</button>
+        </div>
+        <input type="file" id="importFileInput" accept=".json,application/json" class="hidden">
+        <div class="note">Все записи автоматически сохраняются в памяти браузера на этом устройстве. Раз в неделю удобно выгружать JSON-копию.</div>
+      </details>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "picks_salary_tracker_v1";
+
+      const DEFAULT_CONFIG = {
+        targetNet: 120000,
+        advance: 8400,
+        baseNorm: 1816,
+        mainShifts: 13,
+        extraShifts: 4,
+        shiftRate: 1200,
+        pickRate: 3.5,
+        monthLabel: "Текущий период"
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            return { config: { ...DEFAULT_CONFIG }, shifts: [] };
+          }
+          const parsed = JSON.parse(raw);
+          return {
+            config: { ...DEFAULT_CONFIG, ...(parsed.config || {}) },
+            shifts: Array.isArray(parsed.shifts) ? parsed.shifts : []
+          };
+        } catch (err) {
+          return { config: { ...DEFAULT_CONFIG }, shifts: [] };
+        }
+      }
+
+      let state = loadState();
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          alert("Не удалось сохранить данные в памяти браузера.");
+        }
+      }
+
+      function fmtInt(num) {
+        return Math.round(num).toLocaleString("ru-RU");
+      }
+
+      function fmtRub(num) {
+        const rounded = Math.round(num * 100) / 100;
+        const hasFrac = Math.abs(rounded % 1) > 0.001;
+        return rounded.toLocaleString("ru-RU", {
+          minimumFractionDigits: hasFrac ? 2 : 0,
+          maximumFractionDigits: 2
+        }) + " ₽";
+      }
+
+      function todayIso() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return y + "-" + m + "-" + day;
+      }
+
+      function formatDateRu(iso) {
+        if (!iso || iso.indexOf("-") === -1) return iso || "";
+        const parts = iso.split("-");
+        return parts[2] + "." + parts[1] + "." + parts[0];
+      }
+
+      function fillSettingsInputs() {
+        const c = state.config;
+        document.getElementById("cfgTarget").value = c.targetNet;
+        document.getElementById("cfgAdvance").value = c.advance;
+        document.getElementById("cfgBaseNorm").value = c.baseNorm;
+        document.getElementById("cfgMainShifts").value = c.mainShifts;
+        document.getElementById("cfgExtraShifts").value = c.extraShifts;
+        document.getElementById("cfgShiftRate").value = c.shiftRate;
+        document.getElementById("cfgPickRate").value = c.pickRate;
+        document.getElementById("cfgMonthLabel").value = c.monthLabel || "";
+      }
+
+      function render() {
+        const c = state.config;
+        const totalPlannedShifts = Math.max(0, Number(c.mainShifts) + Number(c.extraShifts));
+        const shifts = state.shifts.slice().sort((a, b) => {
+          if (a.date !== b.date) return a.date.localeCompare(b.date);
+          return (a.createdAt || 0) - (b.createdAt || 0);
+        });
+
+        let mainDone = 0;
+        let extraDone = 0;
+        let totalPicks = 0;
+
+        for (const s of shifts) {
+          if (s.type === "extra") extraDone += 1;
+          else mainDone += 1;
+          totalPicks += Number(s.picks) || 0;
+        }
+
+        const shiftsDone = shifts.length;
+        const shiftsRemaining = Math.max(0, totalPlannedShifts - shiftsDone);
+
+        const grossTarget = Number(c.targetNet) + Number(c.advance);
+        const totalExitPayPlanned = totalPlannedShifts * Number(c.shiftRate);
+        const needPickMoneyTotal = Math.max(0, grossTarget - totalExitPayPlanned);
+        const totalPicksNeeded = Math.ceil(needPickMoneyTotal / Number(c.pickRate));
+
+        const grossEarned = shiftsDone * Number(c.shiftRate) + totalPicks * Number(c.pickRate);
+        const netEarned = grossEarned - Number(c.advance);
+
+        const remainingGross = Math.max(0, grossTarget - grossEarned);
+        const remainingExitPay = shiftsRemaining * Number(c.shiftRate);
+        const remainingPickMoney = Math.max(0, remainingGross - remainingExitPay);
+        const remainingPicksNeeded = Math.ceil(remainingPickMoney / Number(c.pickRate));
+
+        document.getElementById("planSubtitle").textContent =
+          c.mainShifts + " основных + " + c.extraShifts + " подработок · " +
+          fmtRub(c.shiftRate) + " выход · " +
+          c.pickRate.toLocaleString("ru-RU") + " ₽/пик";
+
+        const nextNormEl = document.getElementById("nextNormValue");
+        const nextNormSubEl = document.getElementById("nextNormSub");
+
+        if (remainingGross <= 0) {
+          nextNormEl.textContent = "Цель закрыта";
+          nextNormEl.className = "kpi-value ok";
+          nextNormSubEl.textContent = "Сверх цели: " + fmtRub(netEarned - c.targetNet);
+        } else if (shiftsRemaining > 0) {
+          const nextNorm = Math.ceil(remainingPicksNeeded / shiftsRemaining);
+          const diff = nextNorm - Number(c.baseNorm);
+          nextNormEl.textContent = fmtInt(nextNorm);
+          nextNormEl.className = "kpi-value " + (diff > 0 ? "warn" : "ok");
+          if (diff === 0) {
+            nextNormSubEl.textContent = "Ровно по базовой норме (" + fmtInt(c.baseNorm) + ")";
+          } else if (diff > 0) {
+            nextNormSubEl.textContent = "+" + fmtInt(diff) + " к базовой норме (" + fmtInt(c.baseNorm) + ")";
+          } else {
+            nextNormSubEl.textContent = fmtInt(diff) + " от базовой нормы (" + fmtInt(c.baseNorm) + ")";
+          }
+        } else {
+          nextNormEl.textContent = fmtInt(remainingPicksNeeded);
+          nextNormEl.className = "kpi-value danger";
+          nextNormSubEl.textContent = "Плановые смены закончились, нужен добор";
+        }
+
+        const netEl = document.getElementById("netNowValue");
+        netEl.textContent = fmtRub(netEarned);
+        netEl.className = "kpi-value " + (netEarned >= c.targetNet ? "ok" : netEarned >= 0 ? "" : "danger");
+        document.getElementById("grossNowSub").textContent = "Начислено: " + fmtRub(grossEarned);
+
+        document.getElementById("shiftsDoneValue").textContent = shiftsDone + " / " + totalPlannedShifts;
+        document.getElementById("shiftsBreakdownSub").textContent =
+          "Осн: " + mainDone + "/" + c.mainShifts + " · Подр: " + extraDone + "/" + c.extraShifts;
+
+        document.getElementById("picksDoneValue").textContent = fmtInt(totalPicks);
+        document.getElementById("picksRemainSub").textContent =
+          "Осталось: " + fmtInt(remainingPicksNeeded) + " из " + fmtInt(totalPicksNeeded);
+
+        const pct = grossTarget > 0 ? Math.min(100, Math.max(0, (grossEarned / grossTarget) * 100)) : 100;
+        document.getElementById("goalPercentText").textContent = pct.toFixed(1).replace(".", ",") + "%";
+        document.getElementById("goalProgressBar").style.width = pct + "%";
+        document.getElementById("goalSummaryNote").textContent =
+          "Цель: " + fmtRub(c.targetNet) + " на руки после вычета аванса " + fmtRub(c.advance) +
+          " (нужно начислить " + fmtRub(grossTarget) + "). Осталось добрать " + fmtRub(remainingGross) + ".";
+
+        const listEl = document.getElementById("shiftList");
+        document.getElementById("historyCount").textContent = shifts.length + " записей";
+
+        if (shifts.length === 0) {
+          listEl.innerHTML = '<div class="empty">Пока нет записей. Добавь первую смену выше.</div>';
+          return;
+        }
+
+        const displayShifts = shifts.slice().reverse();
+        listEl.innerHTML = "";
+
+        for (const s of displayShifts) {
+          const shiftSum = Number(c.shiftRate) + Number(s.picks) * Number(c.pickRate);
+          const diffBase = Number(s.picks) - Number(c.baseNorm);
+          const diffText = (diffBase >= 0 ? "+" : "") + fmtInt(diffBase) + " к норме";
+
+          const item = document.createElement("div");
+          item.className = "shift-item";
+
+          const meta = document.createElement("div");
+          meta.className = "shift-meta";
+
+          const top = document.createElement("div");
+          top.className = "shift-top";
+          top.textContent = formatDateRu(s.date) + " · " + fmtInt(s.picks) + " пиков";
+
+          const badge = document.createElement("span");
+          badge.className = "badge" + (s.type === "extra" ? " badge-extra" : "");
+          badge.textContent = s.type === "extra" ? "Подработка" : "Основная";
+          top.appendChild(badge);
+
+          const sub = document.createElement("div");
+          sub.className = "shift-sub";
+          sub.textContent = diffText + (s.note ? " · " + s.note : "");
+
+          meta.appendChild(top);
+          meta.appendChild(sub);
+
+          const right = document.createElement("div");
+          right.className = "shift-right";
+
+          const sumEl = document.createElement("div");
+          sumEl.className = "shift-sum";
+          sumEl.textContent = fmtRub(shiftSum);
+
+          const editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.className = "btn";
+          editBtn.textContent = "Изм.";
+          editBtn.addEventListener("click", () => startEdit(s.id));
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn btn-danger";
+          delBtn.textContent = "×";
+          delBtn.title = "Удалить";
+          delBtn.addEventListener("click", () => deleteShift(s.id));
+
+          right.appendChild(sumEl);
+          right.appendChild(editBtn);
+          right.appendChild(delBtn);
+
+          item.appendChild(meta);
+          item.appendChild(right);
+          listEl.appendChild(item);
+        }
+      }
+
+      function startEdit(id) {
+        const shift = state.shifts.find((s) => s.id === id);
+        if (!shift) return;
+        document.getElementById("editShiftId").value = shift.id;
+        document.getElementById("shiftDate").value = shift.date;
+        document.getElementById("shiftType").value = shift.type;
+        document.getElementById("shiftPicks").value = shift.picks;
+        document.getElementById("shiftNote").value = shift.note || "";
+        document.getElementById("formHeading").textContent = "Изменить смену";
+        document.getElementById("submitShiftBtn").textContent = "Сохранить изменения";
+        document.getElementById("cancelEditBtn").classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function resetForm() {
+        document.getElementById("editShiftId").value = "";
+        document.getElementById("shiftDate").value = todayIso();
+        document.getElementById("shiftType").value = "main";
+        document.getElementById("shiftPicks").value = "";
+        document.getElementById("shiftNote").value = "";
+        document.getElementById("formHeading").textContent = "Записать смену";
+        document.getElementById("submitShiftBtn").textContent = "Добавить смену";
+        document.getElementById("cancelEditBtn").classList.add("hidden");
+      }
+
+      function deleteShift(id) {
+        if (!confirm("Удалить эту смену?")) return;
+        state.shifts = state.shifts.filter((s) => s.id !== id);
+        saveState();
+        render();
+      }
+
+      document.getElementById("shiftForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        const editId = document.getElementById("editShiftId").value;
+        const date = document.getElementById("shiftDate").value || todayIso();
+        const type = document.getElementById("shiftType").value;
+        const picks = Math.max(0, Math.floor(Number(document.getElementById("shiftPicks").value) || 0));
+        const note = document.getElementById("shiftNote").value.trim();
+
+        if (editId) {
+          const idx = state.shifts.findIndex((s) => s.id === editId);
+          if (idx !== -1) {
+            state.shifts[idx] = { ...state.shifts[idx], date, type, picks, note };
+          }
+        } else {
+          state.shifts.push({
+            id: String(Date.now()) + "_" + Math.random().toString(36).slice(2, 7),
+            date,
+            type,
+            picks,
+            note,
+            createdAt: Date.now()
+          });
+        }
+
+        saveState();
+        resetForm();
+        render();
+      });
+
+      document.getElementById("cancelEditBtn").addEventListener("click", resetForm);
+
+      document.getElementById("toggleSettingsBtn").addEventListener("click", function () {
+        const card = document.getElementById("settingsCard");
+        const isHidden = card.classList.contains("hidden");
+        if (isHidden) {
+          fillSettingsInputs();
+          card.classList.remove("hidden");
+        } else {
+          card.classList.add("hidden");
+        }
+      });
+
+      document.getElementById("saveSettingsBtn").addEventListener("click", function () {
+        state.config = {
+          targetNet: Math.max(0, Number(document.getElementById("cfgTarget").value) || 0),
+          advance: Math.max(0, Number(document.getElementById("cfgAdvance").value) || 0),
+          baseNorm: Math.max(1, Math.floor(Number(document.getElementById("cfgBaseNorm").value) || 1816)),
+          mainShifts: Math.max(0, Math.floor(Number(document.getElementById("cfgMainShifts").value) || 0)),
+          extraShifts: Math.max(0, Math.floor(Number(document.getElementById("cfgExtraShifts").value) || 0)),
+          shiftRate: Math.max(0, Number(document.getElementById("cfgShiftRate").value) || 0),
+          pickRate: Math.max(0.01, Number(document.getElementById("cfgPickRate").value) || 3.5),
+          monthLabel: document.getElementById("cfgMonthLabel").value.trim() || "Текущий период"
+        };
+        saveState();
+        document.getElementById("settingsCard").classList.add("hidden");
+        render();
+      });
+
+      document.getElementById("resetSettingsBtn").addEventListener("click", function () {
+        state.config = { ...DEFAULT_CONFIG };
+        fillSettingsInputs();
+        saveState();
+        render();
+      });
+
+      document.getElementById("exportJsonBtn").addEventListener("click", function () {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "picks-tracker-backup-" + todayIso() + ".json";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      });
+
+      document.getElementById("importJsonBtn").addEventListener("click", function () {
+        document.getElementById("importFileInput").click();
+      });
+
+      document.getElementById("importFileInput").addEventListener("change", function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function () {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            state = {
+              config: { ...DEFAULT_CONFIG, ...(parsed.config || {}) },
+              shifts: Array.isArray(parsed.shifts) ? parsed.shifts : []
+            };
+            saveState();
+            fillSettingsInputs();
+            render();
+            alert("Копия успешно загружена.");
+          } catch (err) {
+            alert("Файл повреждён или имеет неверный формат.");
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = "";
+      });
+
+      document.getElementById("clearShiftsBtn").addEventListener("click", function () {
+        if (!confirm("Удалить все записанные смены? Параметры расчёта останутся.")) return;
+        state.shifts = [];
+        saveState();
+        render();
+      });
+
+      document.getElementById("shiftDate").value = todayIso();
+      fillSettingsInputs();
+      render();
+    })();
+  </script>
+</body>
+</html>
