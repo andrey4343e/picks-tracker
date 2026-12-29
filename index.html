@@ -305,13 +305,14 @@
   </style>
 <style id="modern-theme">
   :root {
-    --bg-deep: #070b14;
-    --card-glass: rgba(17, 25, 43, 0.72);
-    --card-border: rgba(148, 163, 184, 0.16);
-    --accent-a: #38bdf8;
-    --accent-b: #34d399;
-    --text-main: #f8fafc;
-    --text-muted: #94a3b8;
+    --bg-oled: #000000;
+    --card-oled: #0b0d0a;
+    --card-border: rgba(163, 255, 18, 0.16);
+    --card-border-hover: rgba(163, 255, 18, 0.45);
+    --lime: #a3ff12;
+    --lime-soft: #c8ff4d;
+    --text-main: #f5f7f2;
+    --text-muted: #8b9484;
   }
 
   * {
@@ -325,10 +326,9 @@
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif !important;
     font-variant-numeric: tabular-nums;
     background:
-      radial-gradient(640px 360px at 12% -6%, rgba(56, 189, 248, 0.22), transparent 65%),
-      radial-gradient(560px 340px at 92% 4%, rgba(52, 211, 153, 0.16), transparent 62%),
-      radial-gradient(700px 480px at 50% 105%, rgba(99, 102, 241, 0.14), transparent 68%),
-      var(--bg-deep) !important;
+      radial-gradient(520px 260px at 14% -4%, rgba(163, 255, 18, 0.14), transparent 65%),
+      radial-gradient(460px 260px at 90% 2%, rgba(132, 204, 22, 0.08), transparent 62%),
+      var(--bg-oled) !important;
     background-attachment: fixed !important;
     min-height: 100vh;
   }
@@ -340,25 +340,26 @@
   }
 
   .card, section, article, [class*="card"], [class*="panel"], [class*="box"] {
-    background: var(--card-glass) !important;
-    backdrop-filter: blur(18px) saturate(140%);
-    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    background: var(--card-oled) !important;
     border: 1px solid var(--card-border) !important;
     border-radius: 20px !important;
     box-shadow:
-      0 14px 36px rgba(2, 6, 23, 0.42),
-      inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
-    transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      0 12px 32px rgba(0, 0, 0, 0.85),
+      inset 0 1px 0 rgba(163, 255, 18, 0.08) !important;
+    transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
   }
 
   .card:hover, [class*="card"]:hover {
-    border-color: rgba(56, 189, 248, 0.34) !important;
+    border-color: var(--card-border-hover) !important;
+    box-shadow:
+      0 14px 36px rgba(0, 0, 0, 0.9),
+      0 0 22px rgba(163, 255, 18, 0.08) !important;
   }
 
   input, select, textarea {
-    background: rgba(9, 14, 26, 0.78) !important;
+    background: #050605 !important;
     color: var(--text-main) !important;
-    border: 1px solid rgba(148, 163, 184, 0.22) !important;
+    border: 1px solid rgba(163, 255, 18, 0.2) !important;
     border-radius: 14px !important;
     padding: 11px 14px !important;
     font-size: 15px !important;
@@ -368,27 +369,27 @@
   }
 
   input:focus, select:focus, textarea:focus {
-    border-color: var(--accent-a) !important;
-    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2) !important;
+    border-color: var(--lime) !important;
+    box-shadow: 0 0 0 3px rgba(163, 255, 18, 0.18) !important;
   }
 
   button {
     border-radius: 14px !important;
-    font-weight: 600 !important;
+    font-weight: 700 !important;
     letter-spacing: 0.01em;
     transition: transform 0.12s ease, filter 0.18s ease, box-shadow 0.18s ease !important;
     cursor: pointer;
   }
 
   button[type="submit"], button.primary, [class*="primary"] {
-    background: linear-gradient(135deg, #0ea5e9 0%, #10b981 100%) !important;
-    color: #04131c !important;
+    background: linear-gradient(135deg, var(--lime) 0%, var(--lime-soft) 100%) !important;
+    color: #050802 !important;
     border: none !important;
-    box-shadow: 0 8px 22px rgba(14, 165, 233, 0.32) !important;
+    box-shadow: 0 0 24px rgba(163, 255, 18, 0.34) !important;
   }
 
   button:hover {
-    filter: brightness(1.07);
+    filter: brightness(1.06);
   }
 
   button:active {
@@ -396,9 +397,9 @@
   }
 
   [class*="progress"] > div, [class*="bar"] > div {
-    background: linear-gradient(90deg, var(--accent-a), var(--accent-b)) !important;
+    background: linear-gradient(90deg, #65a30d, var(--lime), var(--lime-soft)) !important;
     border-radius: 999px !important;
-    box-shadow: 0 0 16px rgba(52, 211, 153, 0.45);
+    box-shadow: 0 0 18px rgba(163, 255, 18, 0.65);
     transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
   }
 </style>
