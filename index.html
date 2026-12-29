@@ -305,14 +305,15 @@
   </style>
 <style id="modern-theme">
   :root {
-    --bg-oled: #000000;
-    --card-oled: #0b0d0a;
-    --card-border: rgba(163, 255, 18, 0.16);
-    --card-border-hover: rgba(163, 255, 18, 0.45);
-    --lime: #a3ff12;
-    --lime-soft: #c8ff4d;
-    --text-main: #f5f7f2;
-    --text-muted: #8b9484;
+    --bg-canvas: #f3f5f8;
+    --bento-surface: #ffffff;
+    --bento-subtle: #f8fafc;
+    --bento-border: #e2e8f0;
+    --bento-border-hover: #cbd5e1;
+    --ink-main: #0f172a;
+    --ink-muted: #64748b;
+    --bank-blue: #2563eb;
+    --bank-mint: #10b981;
   }
 
   * {
@@ -322,13 +323,13 @@
 
   body {
     margin: 0;
-    color: var(--text-main) !important;
+    color: var(--ink-main) !important;
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif !important;
     font-variant-numeric: tabular-nums;
     background:
-      radial-gradient(520px 260px at 14% -4%, rgba(163, 255, 18, 0.14), transparent 65%),
-      radial-gradient(460px 260px at 90% 2%, rgba(132, 204, 22, 0.08), transparent 62%),
-      var(--bg-oled) !important;
+      radial-gradient(640px 300px at 8% 0%, rgba(37, 99, 235, 0.06), transparent 65%),
+      radial-gradient(560px 280px at 94% 2%, rgba(16, 185, 129, 0.06), transparent 62%),
+      var(--bg-canvas) !important;
     background-attachment: fixed !important;
     min-height: 100vh;
   }
@@ -339,67 +340,85 @@
     margin-right: auto;
   }
 
+  h1, h2, h3, h4, p, span, div, label, td, th, li, small, strong {
+    color: var(--ink-main);
+  }
+
   .card, section, article, [class*="card"], [class*="panel"], [class*="box"] {
-    background: var(--card-oled) !important;
-    border: 1px solid var(--card-border) !important;
-    border-radius: 20px !important;
+    background: var(--bento-surface) !important;
+    color: var(--ink-main) !important;
+    border: 1px solid var(--bento-border) !important;
+    border-radius: 22px !important;
     box-shadow:
-      0 12px 32px rgba(0, 0, 0, 0.85),
-      inset 0 1px 0 rgba(163, 255, 18, 0.08) !important;
+      0 1px 2px rgba(15, 23, 42, 0.04),
+      0 10px 28px rgba(15, 23, 42, 0.05) !important;
     transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
   }
 
   .card:hover, [class*="card"]:hover {
-    border-color: var(--card-border-hover) !important;
+    border-color: var(--bento-border-hover) !important;
     box-shadow:
-      0 14px 36px rgba(0, 0, 0, 0.9),
-      0 0 22px rgba(163, 255, 18, 0.08) !important;
+      0 2px 4px rgba(15, 23, 42, 0.05),
+      0 14px 32px rgba(15, 23, 42, 0.08) !important;
   }
 
   input, select, textarea {
-    background: #050605 !important;
-    color: var(--text-main) !important;
-    border: 1px solid rgba(163, 255, 18, 0.2) !important;
+    background: var(--bento-subtle) !important;
+    color: var(--ink-main) !important;
+    border: 1px solid var(--bento-border) !important;
     border-radius: 14px !important;
     padding: 11px 14px !important;
     font-size: 15px !important;
     font-variant-numeric: tabular-nums;
     outline: none !important;
-    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+  }
+
+  input::placeholder, textarea::placeholder {
+    color: var(--ink-muted) !important;
   }
 
   input:focus, select:focus, textarea:focus {
-    border-color: var(--lime) !important;
-    box-shadow: 0 0 0 3px rgba(163, 255, 18, 0.18) !important;
+    background: #ffffff !important;
+    border-color: var(--bank-blue) !important;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14) !important;
   }
 
   button {
+    background: #eef2f6 !important;
+    color: var(--ink-main) !important;
+    border: 1px solid var(--bento-border) !important;
     border-radius: 14px !important;
-    font-weight: 700 !important;
-    letter-spacing: 0.01em;
-    transition: transform 0.12s ease, filter 0.18s ease, box-shadow 0.18s ease !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.005em;
+    transition: transform 0.12s ease, filter 0.16s ease, box-shadow 0.18s ease !important;
     cursor: pointer;
   }
 
   button[type="submit"], button.primary, [class*="primary"] {
-    background: linear-gradient(135deg, var(--lime) 0%, var(--lime-soft) 100%) !important;
-    color: #050802 !important;
+    background: linear-gradient(135deg, var(--bank-blue) 0%, #1d4ed8 100%) !important;
+    color: #ffffff !important;
     border: none !important;
-    box-shadow: 0 0 24px rgba(163, 255, 18, 0.34) !important;
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.24) !important;
   }
 
   button:hover {
-    filter: brightness(1.06);
+    filter: brightness(0.98);
   }
 
   button:active {
-    transform: scale(0.97);
+    transform: scale(0.98);
+  }
+
+  [class*="progress"] {
+    background: #e2e8f0 !important;
+    border-radius: 999px !important;
   }
 
   [class*="progress"] > div, [class*="bar"] > div {
-    background: linear-gradient(90deg, #65a30d, var(--lime), var(--lime-soft)) !important;
+    background: linear-gradient(90deg, var(--bank-blue), var(--bank-mint)) !important;
     border-radius: 999px !important;
-    box-shadow: 0 0 18px rgba(163, 255, 18, 0.65);
+    box-shadow: none !important;
     transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
   }
 </style>
