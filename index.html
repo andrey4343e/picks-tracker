@@ -367,9 +367,9 @@
         <div class="kpi-sub" id="nextNormSub">Базовая норма: 1 816 пиков</div>
       </div>
       <div class="card">
-        <div class="kpi-label">Чистыми сейчас (после аванса)</div>
+        <div class="kpi-label">Заработано пиками и сменами</div>
         <div class="kpi-value" id="netNowValue">-8 400 ₽</div>
-        <div class="kpi-sub" id="grossNowSub">Начислено: 0 ₽</div>
+        <div class="kpi-sub" id="grossNowSub">Пиками: <span id="earnedPicksVal">0 ₽</span> · Сменами: <span id="earnedShiftsVal">0 ₽</span></div>
       </div>
       <div class="card">
         <div class="kpi-label">Отработано смен</div>
@@ -597,7 +597,7 @@
         const netEl = document.getElementById("netNowValue");
         netEl.textContent = fmtRub(netEarned);
         netEl.className = "kpi-value " + (netEarned >= c.targetNet ? "ok" : netEarned >= 0 ? "" : "danger");
-        document.getElementById("grossNowSub").textContent = "Начислено: " + fmtRub(grossEarned);
+        document.getElementById("grossNowSub").textContent = "Пиками: <span id="earnedPicksVal">0 ₽</span> · Сменами: <span id="earnedShiftsVal">0 ₽</span>
 
         document.getElementById("shiftsDoneValue").textContent = shiftsDone + " / " + totalPlannedShifts;
         document.getElementById("shiftsBreakdownSub").textContent =
@@ -830,5 +830,38 @@
       render();
     })();
   </script>
+
+<script>
+(function () {
+  function syncEarnedCard() {
+    var bodyText = document.body.innerText;
+    var shiftMatch = bodyText.match(/Отработано смен\s*(\d+)\s*\//);
+    var picksMatch = bodyText.match(/Пики \(факт \/ план\)\s*([\d\s]+)/);
+    var rateShiftMatch = bodyText.match(/([\d\s]+)\s*₽\s*выход/);
+    var ratePickMatch = bodyText.match(/([\d.,]+)\s*₽\/пик/);
+    if (!shiftMatch || !picksMatch) return;
+    var shifts = parseInt(shiftMatch[1], 10) || 0;
+    var picks = parseInt(picksMatch[1].replace(/\s+/g, ""), 10) || 0;
+    var shiftRate = rateShiftMatch ? parseFloat(rateShiftMatch[1].replace(/\s+/g, "")) : 1200;
+    var pickRate = ratePickMatch ? parseFloat(ratePickMatch[1].replace(",", ".")) : 3.5;
+    var fmt = function (n) {
+      return n.toLocaleString("ru-RU", { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + " ₽";
+    };
+    var cards = Array.from(document.querySelectorAll("div, section"));
+    var target = cards.find(function (el) {
+      return el.children.length >= 2 && el.textContent.includes("Заработано пиками и сменами");
+    });
+    if (!target) return;
+    target.innerHTML =
+      '<div style="opacity:.75;font-size:13px;margin-bottom:6px;">Заработано пиками и сменами</div>' +
+      '<div style="font-size:20px;font-weight:700;line-height:1.25;">Пиками: ' + fmt(picks * pickRate) + '</div>' +
+      '<div style="opacity:.85;font-size:13px;margin-top:4px;">Сменами (' + shifts + '): ' + fmt(shifts * shiftRate) + '</div>';
+  }
+  window.addEventListener("load", syncEarnedCard);
+  document.addEventListener("click", function () { setTimeout(syncEarnedCard, 50); });
+  document.addEventListener("input", function () { setTimeout(syncEarnedCard, 50); });
+})();
+</script>
+
 </body>
 </html>
